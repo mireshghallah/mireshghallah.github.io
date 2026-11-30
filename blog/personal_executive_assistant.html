@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be the executive of your life: an experiment in building my personal AI executive assistant</title>
+<meta name="description" content="Notes from building a life admin harness that helps me figure out what to do next, the wrong assumptions models bring, and why triage and priorities are the hard part.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f8f6f0;
+    --ink:#1c2426;
+    --ink-soft:#43514f;
+    --teal:#0f5f6e;
+    --teal-deep:#0a4551;
+    --line:#dcd7c9;
+    --wash:#eef0e9;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Newsreader",Georgia,serif;
+    font-optical-sizing:auto;
+    font-size:20px;
+    line-height:1.66;
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 26px 120px;}
+  a{color:var(--teal);text-decoration:none;border-bottom:1px solid rgba(15,95,110,.35);}
+  a:hover{border-bottom-color:var(--teal);}
+
+  header.top{padding:74px 0 30px;}
+  .eyebrow{
+    font-family:"JetBrains Mono",monospace;
+    font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--teal);font-weight:600;margin:0 0 22px;
+  }
+  h1{
+    font-family:"Fraunces",serif;
+    font-weight:600;font-size:clamp(36px,6.4vw,54px);
+    line-height:1.04;letter-spacing:-.015em;margin:0 0 20px;
+    color:var(--ink);
+  }
+  .dek{font-size:22px;color:var(--ink-soft);font-weight:400;margin:0 0 26px;line-height:1.5;}
+  .byline{
+    font-family:"JetBrains Mono",monospace;font-size:12.5px;letter-spacing:.04em;
+    color:var(--ink-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    padding:14px 0;margin:0;
+  }
+
+  .note{
+    margin:36px 0 8px;padding:18px 24px;background:var(--wash);
+    border-left:3px solid var(--teal);border-radius:2px;
+    font-size:17px;line-height:1.55;color:var(--ink-soft);
+  }
+  .note p{margin:0 0 10px;}
+  .note p:last-child{margin:0;}
+
+  p{margin:0 0 22px;}
+  ol,ul{margin:0 0 22px;padding-left:1.3em;}
+  li{margin:0 0 10px;}
+  h2{
+    font-family:"Fraunces",serif;font-weight:600;font-size:29px;letter-spacing:-.01em;
+    line-height:1.14;margin:56px 0 18px;color:var(--ink);
+  }
+  h3{
+    font-family:"Fraunces",serif;font-weight:600;font-size:23px;letter-spacing:-.005em;
+    line-height:1.2;margin:40px 0 14px;color:var(--ink);
+  }
+
+  blockquote{
+    margin:28px 0;padding:22px 28px;background:var(--wash);
+    border-left:3px solid var(--teal);border-radius:2px;
+  }
+  blockquote p{
+    margin:0;font-family:"Fraunces",serif;font-size:21px;line-height:1.45;font-weight:500;
+  }
+
+  .table-scroll{overflow-x:auto;margin:28px 0 30px;}
+  table{
+    width:100%;border-collapse:collapse;
+    font-size:15.5px;line-height:1.4;
+  }
+  th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);}
+  thead th{
+    font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--teal);font-weight:600;border-bottom:2px solid var(--teal);
+  }
+  tbody th{font-family:"Fraunces",serif;font-weight:600;font-size:16px;white-space:nowrap;}
+
+  em{font-style:italic;}
+  strong{font-weight:600;}
+
+  .closing{margin-top:52px;border-top:1px solid var(--line);padding-top:30px;}
+
+  .back{margin-top:40px;font-family:"JetBrains Mono",monospace;font-size:12.5px;letter-spacing:.04em;}
+
+  @media (max-width:560px){
+    body{font-size:18px;}
+    .wrap{padding:0 20px 90px;}
+    blockquote{padding:18px 20px;}
+    tbody th{white-space:normal;}
+  }
+
+  .fade{opacity:0;transform:translateY(8px);animation:rise .7s ease forwards;}
+  @keyframes rise{to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion:reduce){.fade{animation:none;opacity:1;transform:none;}}
+
+  .headlines{
+    margin:34px 0 8px;padding:22px 26px 10px;background:#fff;
+    border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:2px;
+  }
+  .headlines h2{margin:0 0 14px;font-size:14px;font-family:"JetBrains Mono",monospace;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:600;}
+  .headlines ul{margin:0 0 12px;padding-left:1.1em;}
+  .headlines li{font-size:18px;line-height:1.5;margin:0 0 12px;}
+  .note{margin-bottom:34px;}
+  .stats-link{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.03em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top fade">
+  <p class="eyebrow">Personal workflows // November 2026</p>
+  <h1>Be the executive of your life: an experiment in building my personal AI executive assistant</h1>
+  <p class="dek">Notes from building a life admin harness that helps me figure out what to do next, and where the models still fall short.</p>
+  <p class="byline">Niloofar Mireshghallah (edits / search and evidence by Opus 5.5) &middot; November 29, 2026</p>
+</header>
+
+<div class="note">
+<p><strong>Disclaimer:</strong> This is my personal experience with a tool I built for myself, and it does not represent any of my employers. I left out names, dates and details on purpose.</p>
+
+</div>
+
+<p>I've been using an AI assistant I built for my life admin for about eight months now, almost every day. It has made my weeks calmer, and far fewer things slip through the cracks. The biggest thing it helps with is triage: what matters, what I should do next, and what I'm about to forget. That also turned out to be the hardest part, for me and for the models.</p>
+<h2>Why I built this</h2>
+<p>At the start of this year I was working at an early-stage startup while also starting as faculty. Both come with a wide range of tasks that don't arrive in any neat order: advising and recruiting students, grants and their deadlines, reviewing, talks, and everything personal, like travel, forms and appointments, spread across a few inboxes.</p>
+<p>At some point I noticed that a good chunk of my day was going to figuring out what to do next. I was context switching constantly, and small things kept slipping. (There is research on this: unfinished tasks keep pulling at your attention until you have a plan for them; see <a href="https://doi.org/10.1037/a0024192" target="_blank" rel="noopener">Masicampo and Baumeister, 2011</a>.) What bothered me most was losing my thinking time. Every Sunday I like to sit down and think about the week, what went right, what went wrong and what I want to change, and I wasn't getting to do that anymore.</p>
+<p>So I wanted something that helps me prioritize, tells me what to do next, and catches anything slipping through the cracks. I still do the work; it keeps track of it with me.</p>
+<h2>Why I didn't use an existing one</h2>
+<p>A caveat first: I have never used a commercial personal assistant. I use and benchmark models a lot, and a lot of my research is on privacy and what models do with personal context, but I haven't handed my inboxes to Muse or Instinct, because I don't trust companies with my data.</p>
+<p>This tool sees a lot of my work and personal life, so I wanted it built on model calls I control, with zero data retention: the provider doesn't keep what I send and doesn't train on it. As far as I can tell, none of the hosted assistants offers that right now. They ask for the same access (email, calendar, files, messages, and for some of them your screen), but Muse and Instinct both train on your interactions unless you opt out, neither publishes a limit on how long it keeps your data, and deleting is partial. To be fair, they do have real controls, like training opt-outs and per-app permissions. They are also bad at prioritization and at disambiguation, working out what I mean when a request is ambiguous. More on that below, and hopefully we can fix it. Zero retention does exist on the developer side, where the big labs offer it on their APIs, mostly by approval, so that is what I built on wherever I could. I wrote <a href="what_ai_labs_do_with_your_data.html">a primer</a> on what the labs do with your chats by default, if you want the details.</p>
+<p>Also, when I started, none of the big personal agents were publicly available yet.</p>
+<h2>What I built</h2>
+<p>The first version was a Telegram bot: I'd send it anything, and it would pull out tasks and remind me about them. Around the same time I migrated from Notion, moving four or five years of notes on projects, grants, ideas and reading into plain markdown files, and had an agent spend a few hours building a proper schema for them.</p>
+<p>Within a few months I dropped the bot and kept the markdown. What I have now is a harness: a folder of markdown files, a rulebook and a few small scripts, with whichever model is current running over them. I call it life admin.</p>
+<ul>
+<li><strong>A schema.</strong> Every file starts with a small header: what kind of thing it is (a research theme, a project, a grant, a reading list, an admin note), its status, which part of my life it belongs to, and the theme it sits under. Deadlines go in the header too, so they surface when they get close.</li>
+<li><strong>One queue.</strong> Everything with a date, whether a todo, a reminder or a deadline, lives in one file and nowhere else.</li>
+<li><strong>One rulebook.</strong> A file the agents read at the start of every chat: how I prioritize, when I take meetings, how I write, and what they may never do, like send anything on my behalf.</li>
+</ul>
+<p>Mostly, I talk to it. I dictate, and over eight months that has added up to around 180,000 words, on around 80 percent of days. On a normal day, I ask "what's on fire?" in the late morning and get today's big rock, a few other things, and who is waiting on me. During the day it's "remind me Thursday", "done with that", or notes right after a meeting, which it files in the right place. In the evening, "what's tomorrow?" Sunday is my busiest day with it: I look back at the week, pick the big rock for the next one, and it points out what I'm missing.</p>
+<h2>The wrong assumptions models bring</h2>
+<p>This surprised me the most, and it's why I don't think this is easy yet. The harness can hold my rules, but the model still has to use judgment, and models come with defaults about what a good assistant does. Those defaults make sense for a generic user and are wrong for me, and some of them keep coming back even after I write the rule down. I think this is where we need better models.</p>
+<ul>
+<li><strong>Every inbound message is owed a reply.</strong> Left alone, a model would schedule me to answer prospective PhD student emails all day, every day: there are a lot of them, and each one looks like a person waiting. That isn't a good use of anyone's time. For those, I'd like to set aside a chunk of time to go through them together. For now, it keeps them off my daily list.</li>
+<li><strong>Everything is mine, and anything with a date is urgent.</strong> It flags things that aren't mine to do. My students make their conference posters and handle their camera-ready versions; those aren't todos for me, and even after I tell it, they keep coming back. Meanwhile, a collaborator's quiet question can go unflagged.</li>
+<li><strong>It gets to set the ranking.</strong> It would announce "the clear priority is…" and keep a funding call as my weekend project even though the call didn't fit my work. I want to pick the big rock myself and have it fill in what I'm missing.</li>
+<li><strong>More is safer.</strong> Nine reminders in one morning, or a todo list that pastes in everything I have. When everything is important, nothing is.</li>
+<li><strong>What I said earlier carries over.</strong> I'd make a decision in one chat and the next chat would undo it, unless the decision was written into the rulebook.</li>
+<li><strong>An item stays open until someone says otherwise.</strong> It once insisted an email was unsent, and I had to show it my sent folder.</li>
+<li><strong>Being helpful means acting.</strong> Sending, submitting, editing a colleague's shared document. I want it to keep track and ask, and leave the doing to me.</li>
+<li><strong>A plausible guess is as good as a check.</strong> It once congratulated me on a grant I hadn't applied for.</li>
+<li><strong>Words mean what they literally say.</strong> When I say "later" I mean tomorrow, and "drop it" means the whole thread. When two things have similar names, like two grant calls from the same agency, it merges them instead of asking which one I mean.</li>
+<li><strong>An empty afternoon should be filled.</strong> That's where my best thinking happens.</li>
+</ul>
+<h2>What matters most: knowing what to do next</h2>
+<p>I went in thinking the main thing was prioritization, so I had an agent read every correction I've made over these eight months and sort them by what went wrong. About one in ten of my messages to it is a correction. By count, they split into four groups of roughly the same size: knowing what matters, keeping track of what already happened, giving me something I can act on, and writing in my voice.</p>
+<p>But the corrections that made me stop trusting it were all about triage: what matters, what's already done, and what it missed. Every time I told it I couldn't trust it, that was the reason, and those mistakes got more common as it took on more.</p>
+<p>Priorities, I've come to see, are very nebulous. It has been hard for me to say what I want to do, and a lot of the time it comes down to "what do I feel like doing?", which changes week to week. A model can't know what I want if I can't say it, and even when I do say it, models don't hold on to it well: on one benchmark, models followed a stated preference less than 10 percent of the time after just ten turns of conversation (<a href="https://prefeval.github.io/" target="_blank" rel="noopener">PrefEval</a>).</p>
+<p>So the rulebook ended up being a written record of my priorities, and writing it made me say things I had never said out loud. There is no ground truth for what I should do next, and the target moves every week. That's what makes it interesting to me as a researcher, and hard for a model.</p>
+<h2>What I use it for</h2>
+<p>Roughly, by share of my requests:</p>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>What I ask for</th>
+<th>Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reminders and todos</td>
+<td>add, move, close</td>
+<td>about 17%</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td>file meeting notes and ideas in the right place</td>
+<td>about 13%</td>
+</tr>
+<tr>
+<td>Planning</td>
+<td>sort out my day or week</td>
+<td>about 13%</td>
+</tr>
+<tr>
+<td>Reading</td>
+<td>keep my reading lists organized</td>
+<td>about 11%</td>
+</tr>
+<tr>
+<td>Grants</td>
+<td>find relevant grants, remind me of deadlines</td>
+<td>about 7%</td>
+</tr>
+<tr>
+<td>Email</td>
+<td>flag what needs me and who is waiting</td>
+<td>about 6%</td>
+</tr>
+<tr>
+<td>Everything else</td>
+<td>research, forms, travel, talks and more</td>
+<td>about 33%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>By a rough estimate, it gives me back more than ten hours a week now, and much less in the first months while I was building it. The time comes back on the messy things: planning a week, keeping track of grants and deadlines, sorting through email. Small requests like reminders take about as long as doing them by hand. They are still worth it, because nothing slips.</p>
+<h2>What worked</h2>
+<ul>
+<li><strong>Writing a rule down the moment something goes wrong</strong>, in my words. After nine reminders went off one morning, the rule became at most three a day.</li>
+<li><strong>One place for everything with a date.</strong></li>
+<li><strong>It never sends or submits anything unless I say so.</strong> That rule is why I'm comfortable letting it near my inboxes.</li>
+<li><strong>Getting simpler over time.</strong> The bot and its database turned into a folder of files.</li>
+<li><strong>The Sunday review.</strong> It's where I notice what's drifting.</li>
+</ul>
+<h2>What I yelled at it about most</h2>
+<ul>
+<li>Things I had already finished or dropped coming back the next day.</li>
+<li>Missing the one thing that mattered.</li>
+<li>Writing that doesn't sound like me, and rewriting my text when I asked for a small edit.</li>
+<li>A wall of text when I wanted a short list.</li>
+<li>Scheduling: offering times that are evenings for the other person, and not mentioning a meeting booked over a flight.</li>
+</ul>
+<p>Rules fixed some of this. It stopped acting without asking, for example. The judgment problems are the ones that keep coming back.</p>
+<h2>Try it yourself</h2>
+<p>I put a stripped-down version on GitHub: <a href="https://github.com/mireshghallah/life-admin-template" target="_blank" rel="noopener">life-admin-template</a>. It has the rulebook with everything personal taken out, a few short skills and an example folder. If you try it, keep it private, check the data terms of every model and tool that touches it, and keep the send button for yourself.</p>
+
+
+<p class="back"><a href="index.html">&larr; Back to writing</a></p>
+
+</div>
+</body>
+</html>
